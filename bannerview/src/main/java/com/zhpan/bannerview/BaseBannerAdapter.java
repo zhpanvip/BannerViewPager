@@ -81,12 +81,9 @@ public abstract class BaseBannerAdapter<T> extends RecyclerView.Adapter<BaseView
   }
 
   void setData(List<? extends T> list) {
-    if (null != list) {
-      int size = mList.size();
+    if (list != null && list != mList) {
       mList.clear();
-      notifyItemRangeChanged(0, size);
       mList.addAll(list);
-      notifyItemRangeChanged(0, mList.size());
     }
   }
 

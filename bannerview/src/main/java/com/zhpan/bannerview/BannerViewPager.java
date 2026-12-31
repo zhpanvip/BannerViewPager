@@ -15,6 +15,7 @@ limitations under the License.
  */
 package com.zhpan.bannerview;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Path;
@@ -34,6 +35,7 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.Px;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.OnLifecycleEvent;
@@ -929,12 +931,17 @@ public class BannerViewPager<T> extends RelativeLayout implements LifecycleObser
    * ViewPager2 的 currentItem 被 reset 为 0，故出现 BVP 的 item 快速滚动问题
    * 为了避免这一问题，只能在已经attach 到 Window 上的时候去刷新数据。
    */
+  @SuppressLint("NotifyDataSetChanged")
   public void refreshData(List<? extends T> list) {
     post(() -> {
       if (isAttachedToWindow() && list != null && mBannerPagerAdapter != null) {
         stopLoop();
         mBannerPagerAdapter.setData(list);
+        // In loop mode, visible adapter positions can be far beyond the data size.
+        mBannerPagerAdapter.notifyDataSetChanged();
         resetCurrentItem(getCurrentItem());
+        // Recycled pages can retain old transforms when the current page doesn't change.
+        OneShotPreDrawListener.add(mViewPager, mViewPager::requestTransform);
         refreshIndicator(list);
         startLoop();
       }
